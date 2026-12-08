@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% from "icons.html" import icon %}
+{% block title %}Pyramids Bank · {{ 'Setup' if setup else 'Register' }}{% endblock %}
+{% block content %}
+<section class="greet">
+  <div class="wrap">
+    <div>
+      <span class="eyebrow">{{ 'First run' if setup else 'Admin' }}</span>
+      <h1>{{ 'Register the first person' if setup else 'Register a person' }}</h1>
+      <p>New people are registered in the camera app. As soon as the camera app knows
+         a person, that person can sign in here with their face.
+         {{ 'The first person registered becomes the admin.' if setup else '' }}</p>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap reg">
+    <div>
+      <div class="stepper">
+        <div class="sstep"><span class="n">1</span><div><b>Open the camera app</b>In the project folder, in the Terminal:
+          <code>python3.14 live_camera.py</code> (close this browser camera first)</div></div>
+        <div class="sstep"><span class="n">2</span><div><b>Press r and type the name</b>Click on the camera window first, type the name in English letters, then Enter</div></div>
+        <div class="sstep"><span class="n">3</span><div><b>Follow the 3 steps</b>Normal face, smile, turn the head a little: 15 photos, then the model generates more views</div></div>
+        <div class="sstep"><span class="n">4</span><div><b>Sign in here with the face</b>The website learns the new photos by itself in a few seconds</div></div>
+      </div>
+    </div>
+    <div class="panel">
+      <div id="status" class="status"><span class="dot"></span><span id="status-text">Waiting for a registration in the camera app...</span></div>
+      <p class="hint" style="margin-top:14px">People known now: <b id="people">{{ people }}</b></p>
+      {% if not setup %}
+      <a class="btn btn-light btn-small" href="{{ url_for('admin_page') }}">Back to the admin page</a>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Ask the website every 2 seconds whether the camera app registered someone.
+const start = {{ people }};
+async function check() {
+  const s = await fetch("/api/status").then(r => r.json()).catch(() => null);
+  if (s) {
+    document.getElementById("people").textContent = s.people;
+    if (s.training) {
+      document.getElementById("status-text").textContent = "New person found. Learning the new photos...";
+    } else if (s.people > start) {
+      document.getElementById("status-text").textContent = "Registered. You can sign in with your face now.";
+      document.getElementById("status").className = "status good";
+      {% if setup %}setTimeout(() => (window.location = "{{ url_for('login_page') }}"), 1500); return;{% endif %}
+    }
+  }
+  setTimeout(check, 2000);
+}
+check();
+</script>
+{% endblock %}

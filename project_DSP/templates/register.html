@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+{% from "icons.html" import icon %}
+{% block title %}Pyramids Bank · {{ 'Setup' if setup else 'Register' }}{% endblock %}
+{% block content %}
+<section class="greet">
+  <div class="wrap">
+    <div>
+      <span class="eyebrow">{{ 'First run' if setup else 'Admin' }}</span>
+      <h1>{{ 'Create the admin account' if setup else 'Register a person' }}</h1>
+      <p>{{ 'Nobody is registered yet. The first person becomes the admin and can add others later.' if setup
+            else 'Type an existing name to add more photos to that person.' }}</p>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap reg">
+    <div>
+      <div class="panel" id="form">
+        <div class="field" style="margin-bottom:16px">Full name (English letters)
+          <input id="name" maxlength="30" value="{{ name }}" placeholder="e.g. Ahmed Ali">
+        </div>
+        {% if not setup %}
+        <div class="field" style="margin-bottom:20px">Role
+          <select id="role">
+            <option value="user">User: can sign in</option>
+            <option value="admin">Admin: can also manage people</option>
+          </select>
+        </div>
+        <label class="check" style="display:flex;gap:10px;align-items:flex-start;margin-bottom:20px">
+          <input type="checkbox" id="lookalike" style="margin-top:4px">
+          <span>This person has a twin or a look-alike who is already registered</span>
+        </label>
+        {% endif %}
+        <button id="start" class="btn btn-dark">{{ icon('face') }} Start face registration</button>
+      </div>
+
+      <div class="stepper">
+        <div class="sstep" data-step="0"><span class="n">1</span><div><b>Normal face</b>Look straight at the camera</div></div>
+        <div class="sstep" data-step="1"><span class="n">2</span><div><b>Smile</b>Helps recognition when you smile</div></div>
+        <div class="sstep" data-step="2"><span class="n">3</span><div><b>Turn your head a little</b>Left and right, slowly</div></div>
+        <div class="sstep" data-step="3"><span class="n">4</span><div><b>New views are generated</b>The model makes more turned views of the face from every photo</div></div>
+      </div>
+      <div id="model-status" class="notice hidden"></div>
+    </div>
+
+    <div class="panel">
+      <div class="cam" style="aspect-ratio:4/3">
+        <video id="video" autoplay playsinline muted></video>
+        <canvas id="overlay"></canvas>
+        <div class="frame"></div>
+      </div>
+      <div class="ring">
+        <svg width="120" height="120" viewBox="0 0 120 120">
+          <circle cx="60" cy="60" r="52" stroke="#e3dde3" stroke-width="9" fill="none"/>
+          <circle id="ring" cx="60" cy="60" r="52" stroke="#48607f" stroke-width="9" fill="none"
+                  stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="326.7"/>
+        </svg>
+        <div class="num"><div><span id="count">0</span><small>of {{ shots }} photos</small></div></div>
+      </div>
+      <div id="status" class="status"><span class="dot"></span><span id="status-text">Press "Start face registration"</span></div>
+      <div id="warning" class="warn"></div>
+    </div>
+  </div>
+</section>
+<canvas id="grab" class="hidden"></canvas>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const video = document.getElementById("video");
+const overlay = document.getElementById("overlay");
+const grab = document.getElementById("grab");
+const total = {{ shots }};
+const STEP_SIZE = total / 3;                    // 3 photo steps, then step 4 (generated views)
+
+function setStatus(text, kind) {
+  document.getElementById("status-text").textContent = text;
+  document.getElementById("status").className = `status ${kind || ""}`;
+}
+
+function showProgress(count) {
+  document.getElementById("count").textContent = count;
+  document.getElementById("ring").style.strokeDashoffset = 326.7 * (1 - count / total);
+  const step = count >= total ? 3 : Math.floor(count / STEP_SIZE);
+  document.querySelectorAll(".sstep").forEach(s => {
+    const k = Number(s.dataset.step);
+    s.classList.toggle("done", k < step);
+    s.classList.toggle("now", k === step);
+  });
+}
+
+document.getElementById("start").onclick = async () => {
+  const name = document.getElementById("name").value.trim();
+  if (!name) return alertBox("Please type a name");
+  const roleEl = document.getElementById("role");
+  const res = await fetch("/api/register/start", {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ name, role: roleEl ? roleEl.value : "user",
+                           lookalike: !!(document.getElementById("lookalike") || {}).checked }),
+  }).then(r => r.json());
+  if (res.error) return alertBox(res.error);
+
+  document.getElementById("start").disabled = true;
+  document.getElementById("name").disabled = true;
+  try { await startCamera(video); } catch (e) { return setStatus("Camera blocked: allow camera access", "bad"); }
+  showProgress(0);
+  setStatus("Capturing...", "");
+  capture();
+};
+
+async function capture() {
+  const res = await postFrame("/api/register/frame", await grabJpeg(video, grab));
+  if (res.error) return alertBox(res.error);
+  drawFaces(overlay, video, res.faces || [], "#8f84b5");
+  showProgress(res.count);
+  setStatus(res.instruction || "All photos taken", "");
+  document.getElementById("warning").textContent = res.warning || "";
+  if (res.done) return finish();
+  setTimeout(capture, 150);
+}
+
+async function finish() {
+  setStatus("Saving the photos and generating new views...", "");
+  const res = await fetch("/api/register/finish", { method: "POST" }).then(r => r.json());
+  if (res.error) return alertBox(res.error);
+  stopCamera(video);
+  drawFaces(overlay, video, []);
+  setStatus("Saved. Updating the model (about 30 seconds)...", "good");
+  if (res.warning) alertBox(res.warning);
+  waitForModel(() => (window.location = res.redirect));
+}
+</script>
+{% endblock %}

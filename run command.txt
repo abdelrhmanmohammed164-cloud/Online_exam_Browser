@@ -1,0 +1,2 @@
+cd ~/Documents/"Online exam browser" && { (sleep 6; open http://localhost:8080) & python3.14 server.py; }
+http://localhost:8080

@@ -1,0 +1,54 @@
+{% from "icons.html" import icon, logo %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Pyramids Bank{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}" type="image/svg+xml">
+</head>
+<body>
+  <header class="nav">
+    <div class="wrap">
+      <a class="brand" href="{{ url_for('home') }}">{{ logo() }} Pyramids Bank</a>
+      <nav class="nav-links">
+        {% set page = request.endpoint %}
+        {% if user %}
+          <a href="{{ url_for('home') }}" class="{{ 'active' if page == 'home' }}">Overview</a>
+          <a href="{{ url_for('home') }}#accounts">Accounts</a>
+          <a href="{{ url_for('home') }}#security">Security</a>
+          {% if user.role == 'admin' %}
+          <a href="{{ url_for('admin_page') }}" class="{{ 'active' if page in ('admin_page', 'register_page') }}">Admin</a>
+          {% endif %}
+        {% else %}
+          <a href="{{ url_for('login_page') }}" class="active">Personal</a>
+          <a href="{{ url_for('login_page') }}#features">Business</a>
+          <a href="{{ url_for('login_page') }}#accounts">Cards</a>
+          <a href="{{ url_for('login_page') }}#features">Loans</a>
+        {% endif %}
+      </nav>
+      <div class="nav-right">
+        {% if user %}
+          <span class="user-chip"><span class="avatar">{{ user.name[:1] | upper }}</span>{{ user.name }}</span>
+          <a class="btn-ghost" href="{{ url_for('logout') }}">Log out</a>
+        {% else %}
+          <a href="{{ url_for('login_page') }}#features">Support</a>
+
+        {% endif %}
+      </div>
+    </div>
+  </header>
+
+  {% block content %}{% endblock %}
+
+  <footer>
+    <div class="wrap">
+      <span>Pyramids Bank · a demo project, not a real bank</span>
+      <span>Face recognition with DSP: Gabor filter bank (FFT) + PCA + LDA</span>
+    </div>
+  </footer>
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

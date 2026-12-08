@@ -1,0 +1,38 @@
+# private data: exam results, screenshots and the login key
+exam/records/
+
+# private data of the face recognition project: registered people, their photos, logs and keys
+project_DSP/names.json
+project_DSP/users.json
+project_DSP/settings.json
+project_DSP/lookalikes.json
+project_DSP/.secret_key
+project_DSP/access_log.csv
+project_DSP/login_debug.csv
+project_DSP/blink_debug/
+project_DSP/test_images/real/abdelrhman_webcam.jpg
+project_DSP/ORL_faces/u4[1-9]/
+project_DSP/ORL_faces/u[5-9][0-9]/
+project_DSP/ORL_faces/u[1-9][0-9][0-9]/
+*.pkl
+
+# my own photos for the phone detector, and the files made from them
+project_monitor/dataset/
+project_monitor/labeling/
+project_monitor/live_test_shots/
+project_monitor/training/eval_report/
+project_monitor/training/yolo_dataset.zip
+
+# downloaded automatically on the first run
+project_monitor/models/efficientdet_lite*.tflite
+project_monitor/models/face_landmarker.task
+# large comparison models (compare_live.py skips them when missing)
+project_monitor/models/compare/yolo26*.onnx
+
+# built or local only
+deploy/
+delete/
+.venv/
+__pycache__/
+.ipynb_checkpoints/
+.DS_Store

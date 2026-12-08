@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% from "icons.html" import icon %}
+{% block title %}Pyramids Bank · Overview{% endblock %}
+{% block content %}
+<section class="greet">
+  <div class="wrap">
+    <div>
+      <span class="eyebrow">Overview</span>
+      <h1>{{ greeting }}, {{ user.name }}</h1>
+      <p>Signed in with Face ID at {{ login_time }}. You will be signed out after {{ session_minutes }} minutes.</p>
+    </div>
+    <div class="face-badge">
+      <span class="ok">{{ icon('face') }}</span>
+      <div><b>Face ID verified</b><br><span class="muted small">match distance {{ last_distance or '—' }}</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap dash">
+    <div>
+      <div class="section-head" id="accounts">
+        <h2>Your Accounts</h2>
+        <button class="link-arrow link-btn" onclick="demo()">View All Accounts {{ icon('arrow') }}</button>
+      </div>
+      <div class="accounts">
+        <div class="account dark">
+          <div class="top">{{ icon('card') }}<div><b>Checking Account</b><span class="num">•••• {{ bank.checking_no }}</span></div>
+            <span class="more">···</span></div>
+          <div class="label">Available Balance</div>
+          <div class="amount"><span class="money" data-value="${{ '{:,.2f}'.format(bank.checking) }}">${{ '{:,.2f}'.format(bank.checking) }}</span>
+            <button class="eye" onclick="toggleMoney()" title="Hide balances">{{ icon('eye') }}</button></div>
+          <svg class="waves" viewBox="0 0 260 120" fill="none" stroke="white" stroke-width="1">
+            {% for k in range(9) %}<path d="M0 {{ 100 - k * 6 }} C 70 {{ 40 - k * 4 }}, 150 {{ 130 - k * 6 }}, 260 {{ 30 + k * 3 }}"/>{% endfor %}
+          </svg>
+        </div>
+        <div class="account">
+          <div class="top">{{ icon('card') }}<div><b>Savings Account</b><span class="num">•••• {{ bank.savings_no }}</span></div>
+            <span class="more">···</span></div>
+          <div class="label">Available Balance</div>
+          <div class="amount"><span class="money" data-value="${{ '{:,.2f}'.format(bank.savings) }}">${{ '{:,.2f}'.format(bank.savings) }}</span>
+            <button class="eye" onclick="toggleMoney()" title="Hide balances">{{ icon('eye') }}</button></div>
+        </div>
+      </div>
+
+      <div class="panel" style="margin-top:28px">
+        <div class="section-head" style="margin-bottom:6px">
+          <h3>Recent Transactions</h3>
+          <button class="link-arrow link-btn" onclick="demo()">View All {{ icon('arrow') }}</button>
+        </div>
+        {% for t in bank.transactions %}
+        <div class="tx">
+          <span class="ic">{{ icon(t.icon) }}</span>
+          <div class="what"><b>{{ t.name }}</b><span>{{ t.date }}</span></div>
+          <span class="amt {{ 'in' if t.amount > 0 }}">{{ '+' if t.amount > 0 else '−' }} ${{ '{:,.2f}'.format(t.amount | abs) }}</span>
+        </div>
+        {% endfor %}
+        <p class="demo-note">Demo data: the balances and transactions are made up for this project.</p>
+      </div>
+    </div>
+
+    <div>
+      <div class="section-head"><h2>Quick Actions</h2></div>
+      <div class="quick">
+        <button class="qa" onclick="demo()">{{ icon('transfer') }}Transfer<br>Money</button>
+        <button class="qa" onclick="demo()">{{ icon('bill') }}Pay<br>Bills</button>
+        <button class="qa" onclick="demo()">{{ icon('phone') }}Top Up<br>Mobile</button>
+        <button class="qa" onclick="demo()">{{ icon('card') }}Manage<br>Cards</button>
+      </div>
+
+      <div class="promo">
+        <div class="card-art"></div>
+        <div style="flex:1"><b>Pyramids Bank Card</b><span>Rewards, cashback, and exclusive offers (demo).</span></div>
+        {{ icon('chevron') }}
+      </div>
+      <div class="panel" style="margin-top:26px" id="security">
+        <div class="section-head" style="margin-bottom:8px"><h3>Security</h3>{{ icon('shield') }}</div>
+        <div class="sec-row"><span>Sign-in method</span><b>Face ID</b></div>
+        <div class="sec-row"><span>Role</span><span class="tag role">{{ user.role }}</span></div>
+        <div class="sec-row"><span>Registered</span><span>{{ user.created }}</span></div>
+        <p class="small muted" style="margin:16px 0 6px">Recent sign-in attempts with your name</p>
+        {% for row in history %}
+        <div class="sec-row"><span class="small">{{ row.time }}</span>
+          <span class="tag {{ 'good' if row.result == 'granted' else 'bad' }}">{{ row.result }}</span></div>
+        {% else %}
+        <p class="muted small">No attempts yet.</p>
+        {% endfor %}
+      </div>
+
+
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function demo() { alertBox("This is a demo: only the Face ID sign-in is real.", true); }
+let hidden = false;
+function toggleMoney() {
+  hidden = !hidden;
+  document.querySelectorAll(".money").forEach(m => (m.textContent = hidden ? "••••••" : m.dataset.value));
+}
+</script>
+{% endblock %}

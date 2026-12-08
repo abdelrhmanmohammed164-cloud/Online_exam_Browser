@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>E-JUST | Online Exam</title>
+  <link rel="icon" type="image/png" href="img/favicon.png">
+  <link rel="stylesheet" href="exam.css">
+  <script src="config.js"></script>
+</head>
+<body>
+
+  <div id="test-badge" hidden>TEST MODE</div>
+
+  <!-- Top bar (all screens) -->
+  <header class="topbar">
+    <div class="brand">
+      <img class="brand-mark" src="img/ejust-icon.png" alt="E-JUST logo">
+      <span class="brand-name">E-JUST</span>
+      <span class="brand-sep"></span>
+      <span class="brand-title">Online Exam</span>
+    </div>
+    <div class="topbar-right">
+      <div id="timer" class="timer" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 9v4l3 2M9 2h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <span id="timer-text">00:00:00</span>
+      </div>
+      <div id="user" class="user" hidden>
+        <span class="avatar" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="4" fill="currentColor"/><path d="M4 21c1-4 4.5-6 8-6s7 2 8 6" fill="currentColor"/></svg>
+        </span>
+        <span id="user-name"></span>
+      </div>
+    </div>
+  </header>
+
+  <!-- 1. Face check: only registered faces get in -->
+  <section id="screen-verify" class="screen center-screen">
+    <div class="panel verify-panel">
+      <h1>Identity check</h1>
+      <p class="muted">Look straight at the camera. The exam opens only for registered students.</p>
+      <div class="scan">
+        <div class="scan-ring" id="scan-ring"></div>
+        <video id="verify-video" autoplay muted playsinline></video>
+      </div>
+      <div class="bar"><div id="verify-bar"></div></div>
+      <p id="verify-msg" class="status-line">Starting the camera...</p>
+      <ul class="rules">
+        <li>Be alone, with your face clearly visible and good light.</li>
+        <li>No sunglasses, no photos or screens in front of the camera.</li>
+        <li>Each student can take the exam once.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 2. Instructions: the student must read them for 2 minutes -->
+  <section id="screen-instructions" class="screen center-screen" hidden>
+    <div class="panel instructions-panel">
+      <div class="instr-head">
+        <div>
+          <h1>Welcome, <span class="student-name"></span></h1>
+          <p class="muted">Read the exam instructions carefully before you continue.</p>
+        </div>
+        <div class="read-timer">
+          <span class="muted">Time to read</span>
+          <span id="read-time">02:00</span>
+        </div>
+      </div>
+      <div class="bar"><div id="read-bar"></div></div>
+
+      <div class="important">
+        <h2>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l10 18H2z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 10v5M12 18v.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+          Important instructions
+        </h2>
+        <ul class="important-list">
+          <li>Looking away from the screen gives you a <b>warning</b>. Reading the question and the options is fine. You have <b>2 warnings</b> only, the <b>3rd</b> ends your exam.</li>
+          <li>Looking away for more than <b>5 seconds</b> ends your exam at once.</li>
+          <li>A <b>phone</b> in the camera, even a small part of it, ends your exam at once.</li>
+          <li><b>Another person</b> in the camera, or <b>your face</b> leaving the camera, ends your exam at once.</li>
+          <li><b>Talking</b> for 5 seconds ends your exam at once.</li>
+          <li>Opening <b>another tab or app</b>, leaving <b>full screen</b> (Esc) or closing the page ends your exam at once.</li>
+          <li>Turning off the <b>camera or microphone</b> ends your exam at once.</li>
+          <li><b>Headphones, earbuds</b> (AirPods...) and <b>calls</b> are not allowed. Connecting them ends your exam at once.</li>
+          <li>You can enter the exam <b>only once</b>. If it ends, you cannot come back.</li>
+        </ul>
+      </div>
+
+      <div class="instr-foot">
+        <p id="read-msg" class="muted">The next step opens by itself when the timer ends.</p>
+        <button id="btn-read" class="btn btn-red">I have read the instructions</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. Camera / mic check before the exam -->
+  <section id="screen-setup" class="screen center-screen" hidden>
+    <div class="panel setup-panel">
+      <h1>Camera check</h1>
+      <p class="muted">Look at the screen for the calibration. The exam starts in full screen after these checks.</p>
+      <div class="setup-grid">
+        <div class="video-box"><video id="setup-video" autoplay muted playsinline></video></div>
+        <div>
+          <ul id="checks" class="checks">
+            <li id="chk-media" class="ok">Camera and microphone</li>
+            <li id="chk-models">Loading the detection models</li>
+            <li id="chk-calib">Calibration: look at the middle of the screen and stay quiet for 3 seconds</li>
+            <li id="chk-face">You are alone and looking at the screen</li>
+            <li id="chk-phones">No headphones or earbuds connected</li>
+          </ul>
+          <div class="btn-row">
+            <button id="btn-calibrate" class="btn btn-ghost" hidden>Start calibration</button>
+            <button id="btn-start" class="btn btn-red" disabled>Start exam</button>
+          </div>
+          <p id="setup-msg" class="error"></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. The exam -->
+  <section id="screen-exam" class="screen exam-screen" hidden>
+    <aside class="sidebar">
+      <img class="side-logo" src="img/ejust-logo.png" alt="E-JUST">
+      <nav>
+        <a class="nav-item active" aria-current="page">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z" fill="currentColor"/></svg>
+          Exam
+        </a>
+      </nav>
+      <div class="cam-tile">
+        <video id="exam-video" autoplay muted playsinline></video>
+        <span class="cam-live"><i></i>Proctoring on</span>
+      </div>
+    </aside>
+
+    <main class="exam-main">
+      <div class="panel progress-card">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6z M15 3v4h4 M9 12h7 M9 16h7" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+        <span id="q-counter">Question 1 of 1</span>
+        <div class="bar"><div id="q-bar"></div></div>
+        <span id="q-percent" class="muted">0% Complete</span>
+      </div>
+
+      <div class="panel question-card">
+        <div class="q-head">
+          <span id="q-badge" class="badge">Question 1</span>
+          <button id="btn-bookmark" class="bookmark" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+            <span>Bookmark</span>
+          </button>
+        </div>
+        <h2 id="q-text"></h2>
+        <div id="q-options" class="options" role="radiogroup"></div>
+        <div class="q-nav">
+          <button id="btn-prev" class="btn btn-ghost" type="button">&larr;&nbsp; Previous</button>
+          <button id="btn-next" class="btn btn-red" type="button">Next &nbsp;&rarr;</button>
+        </div>
+      </div>
+    </main>
+
+    <aside class="panel qpanel">
+      <h3>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h5v5H3zM10 3h5v5h-5zM17 3h4v5h-4zM3 10h5v5H3zM10 10h5v5h-5zM17 10h4v5h-4zM3 17h5v4H3zM10 17h5v4h-5zM17 17h4v4h-4z" fill="currentColor"/></svg>
+        Questions
+      </h3>
+      <div class="legend">
+        <span><i class="dot current"></i>Current</span>
+        <span><i class="dot answered"></i>Answered</span>
+        <span><i class="dot"></i>Not Answered</span>
+      </div>
+      <div id="q-grid" class="q-grid"></div>
+      <p class="answered-count"><span id="answered-count">0</span> of <span id="total-count">0</span> answered</p>
+      <div class="info">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 11v6M12 7.5v.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        You can move between questions with this panel. Bookmarked questions have a mark.
+      </div>
+      <button id="btn-finish" class="btn btn-red wide" type="button">Submit exam</button>
+    </aside>
+
+    <div id="warning" class="warning" hidden></div>
+
+    <div id="finish-confirm" class="modal" hidden>
+      <div class="panel modal-box">
+        <h3>Submit your exam?</h3>
+        <p id="finish-text" class="muted"></p>
+        <div class="btn-row">
+          <button id="btn-finish-no" class="btn btn-ghost" type="button">Go back</button>
+          <button id="btn-finish-yes" class="btn btn-red" type="button">Yes, submit</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. End -->
+  <section id="screen-end" class="screen center-screen" hidden>
+    <div class="panel end-panel">
+      <h1 id="end-title"></h1>
+      <p id="end-text" class="muted"></p>
+      <p id="end-admin" class="admin-note" hidden></p>
+      <img id="end-shot" alt="" hidden>
+    </div>
+  </section>
+
+  <!-- Test mode only -->
+  <pre id="debug" hidden></pre>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

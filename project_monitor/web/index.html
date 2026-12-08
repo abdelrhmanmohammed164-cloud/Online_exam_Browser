@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Exam Monitor</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="config.js"></script>
+</head>
+<body>
+
+  <div id="test-badge" hidden>وضع التجربة</div>
+
+  <!-- 1. Login -->
+  <section id="screen-login" class="screen card">
+    <h1 id="exam-title">Online Exam</h1>
+    <p class="muted">اكتب بياناتك. مسموح تدخل الامتحان مرة واحدة بس.</p>
+    <form id="login-form">
+      <label>الاسم<input id="in-name" required autocomplete="name"></label>
+      <label>الـ ID<input id="in-id" required inputmode="numeric" autocomplete="off"></label>
+      <button type="submit" id="btn-login">التالي</button>
+      <p id="login-msg" class="error"></p>
+    </form>
+    <div class="rules">
+      <h3>قواعد الامتحان</h3>
+      <ul>
+        <li>لازم تكون لوحدك وباصص على الشاشة طول الوقت.</li>
+        <li>لو بصيت بعيد عن الشاشة (يمين، شمال، فوق، تحت) هتاخد تحذير. تحذيرين بس مسموحين، والتالت يطلعك.</li>
+        <li>لو فضلت باصص بعيد أكتر من 5 ثواني هتطلع.</li>
+        <li>ممنوع الموبايل، وممنوع وجود أي شخص تاني، ولازم وشك يفضل ظاهر.</li>
+        <li>ممنوع الكلام.</li>
+        <li>ممنوع تفتح تاب أو شباك تاني أو تخرج من ملء الشاشة (زرار Esc).</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 2. Camera / mic check -->
+  <section id="screen-setup" class="screen card" hidden>
+    <h2>تجهيز الكاميرا والمايك</h2>
+    <div class="video-wrap"><video id="setup-video" autoplay muted playsinline></video></div>
+    <ul id="checks">
+      <li id="chk-media">الكاميرا والمايك</li>
+      <li id="chk-models">تحميل الموديلات</li>
+      <li id="chk-calib">المعايرة: بص على نص الشاشة واسكت 3 ثواني</li>
+      <li id="chk-face">إنت لوحدك وباصص على الشاشة</li>
+    </ul>
+    <button id="btn-calibrate" class="secondary" hidden>ابدأ المعايرة</button>
+    <button id="btn-start" disabled>ابدأ الامتحان</button>
+    <p class="muted">أول ما تدوس هتتحول الشاشة لملء الشاشة. متدوسش Esc لحد ما تخلص.</p>
+    <p id="setup-msg" class="error"></p>
+  </section>
+
+  <!-- 3. Exam -->
+  <section id="screen-exam" class="screen" hidden>
+    <iframe id="exam-frame" title="Exam"></iframe>
+    <div id="exam-side">
+      <video id="exam-video" autoplay muted playsinline></video>
+      <div id="warning" hidden></div>
+      <button id="btn-finish">خلصت وسلّمت</button>
+      <div id="finish-confirm" hidden>
+        <p>متأكد إنك دوست Submit في الفورم؟</p>
+        <button id="btn-finish-yes">أيوه سلّمت</button>
+        <button id="btn-finish-no" class="secondary">لأ لسه</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. End -->
+  <section id="screen-end" class="screen card" hidden>
+    <h2 id="end-title"></h2>
+    <p id="end-text"></p>
+    <p id="end-admin" class="admin-note" hidden></p>
+    <img id="end-shot" alt="" hidden>
+  </section>
+
+  <!-- Test mode only -->
+  <pre id="debug" hidden></pre>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+numpy
+scipy
+opencv-python>=4.8,<5
+matplotlib
+pywavelets
+scikit-learn
+flask

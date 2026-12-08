@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Live camera test</title>
+  <script src="config.js"></script>
+  <style>
+    body { margin: 0; font-family: "Segoe UI", Arial, sans-serif; background: #111; color: #eee; }
+    header { padding: 10px 16px; background: #1e1e1e; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+    header h1 { font-size: 18px; margin: 0 12px 0 0; }
+    button, select { padding: 6px 12px; font-size: 14px; border-radius: 6px; border: 0; cursor: pointer; }
+    button { background: #1a73e8; color: #fff; }
+    button.grey { background: #444; }
+    main { display: flex; gap: 16px; padding: 16px; flex-wrap: wrap; }
+    .stage { position: relative; flex: 1 1 640px; max-width: 900px; }
+    .stage video, .stage canvas { width: 100%; display: block; border-radius: 8px; }
+    .stage canvas { position: absolute; inset: 0; }
+    aside { flex: 0 0 340px; }
+    #status { font-size: 28px; font-weight: 700; text-align: center; padding: 14px; border-radius: 8px; margin-bottom: 12px; background: #333; }
+    #status.green { background: #1b5e20; } #status.yellow { background: #f9a825; color: #000; } #status.red { background: #b71c1c; }
+    table { width: 100%; border-collapse: collapse; font: 13px/1.6 monospace; }
+    td { padding: 2px 6px; border-bottom: 1px solid #2a2a2a; }
+    td:last-child { text-align: right; }
+    .bad { color: #ff5252; font-weight: 700; } .good { color: #69f0ae; }
+    #log { font: 12px/1.5 monospace; background: #000; padding: 8px; border-radius: 8px; height: 180px; overflow-y: auto; margin-top: 12px; }
+    #msg { color: #ffb74d; }
+    label { font-size: 14px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Live camera test</h1>
+    <button id="btn-calib">Calibrate (look at screen center, stay quiet 3 s)</button>
+    <button id="btn-reset" class="grey">Reset rules</button>
+    <label>Phone model
+      <select id="sel-phone"><option value="ours">ours (trained)</option><option value="mediapipe">MediaPipe</option></select>
+    </label>
+    <label>Object model
+      <select id="sel-model"><option value="lite0">lite0 (faster)</option><option value="lite2">lite2 (better)</option></select>
+    </label>
+    <label><input type="checkbox" id="chk-all"> show every object the model sees</label>
+    <span id="msg">Loading camera and models...</span>
+  </header>
+  <main>
+    <div class="stage">
+      <video id="video" autoplay muted playsinline></video>
+      <canvas id="overlay"></canvas>
+    </div>
+    <aside>
+      <div id="status">-</div>
+      <table id="values"></table>
+      <div id="log"></div>
+    </aside>
+  </main>
+  <script type="module" src="camera-test.js"></script>
+</body>
+</html>

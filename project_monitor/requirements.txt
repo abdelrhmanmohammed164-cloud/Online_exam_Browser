@@ -1,0 +1,6 @@
+# For live_camera.py (the website itself needs nothing installed)
+opencv-python
+mediapipe
+numpy
+sounddevice
+onnxruntime

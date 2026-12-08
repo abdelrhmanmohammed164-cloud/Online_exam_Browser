@@ -1,0 +1,159 @@
+{% extends "base.html" %}
+{% from "icons.html" import icon %}
+{% block title %}Pyramids Bank · Sign in{% endblock %}
+{% block content %}
+<section class="hero">
+  <div class="hero-art" aria-hidden="true"></div>
+  <div class="wrap">
+    <div class="hero-text">
+      <h1>Banking Inspired<br>by Egypt’s Legacy</h1>
+      <p class="lead">Secure, simple banking for your journey ahead.</p>
+      <div class="hero-actions">
+        <button class="btn btn-primary" onclick="alertBox('Please contact the administrator to register your face.', true)">Open an Account</button>
+      </div>
+    </div>
+
+    <div class="signin">
+      <h2>Sign In</h2>
+      <div id="tab-face">
+        <!-- 1) idle -->
+        <div id="idle" class="center">
+          <div class="face-icon">{{ icon('face') }}</div>
+          <p class="hint">Use Face Recognition to sign in</p>
+          <button class="btn btn-dark" onclick="startScan()">{{ icon('face') }} Scan My Face</button>
+        </div>
+        <!-- 2) scanning -->
+        <div id="scanning" class="hidden">
+          <div class="cam">
+            <video id="video" autoplay playsinline muted></video>
+            <canvas id="overlay"></canvas>
+            <div class="frame"></div>
+          </div>
+          <div id="status" class="status"><span class="dot"></span><span id="status-text">Starting the camera...</span></div>
+          <div class="bar"><div id="bar"></div></div>
+          <button class="btn btn-light btn-small" style="width:100%" onclick="stopScan()">Cancel</button>
+        </div>
+        <!-- 3) success -->
+        <div id="done" class="center hidden">
+          <div class="success">{{ icon('check') }}</div>
+          <p class="hint" id="welcome">Welcome!</p>
+        </div>
+      </div>
+
+      <div id="tab-info" class="hidden">
+        <ul class="info-list">
+          <li>{{ icon('face') }}<span><b>Look at the camera.</b> Only you in the picture, light in front of you.</span></li>
+          <li>{{ icon('shield') }}<span><b>No password.</b> Your face is compared with the photos saved at registration.</span></li>
+          <li>{{ icon('lock') }}<span><b>Not registered?</b> Ask the admin to register you with the camera.</span></li>
+        </ul>
+      </div>
+      <div id="model-status" class="notice hidden" style="margin-top:16px"></div>
+    </div>
+  </div>
+</section>
+
+<section class="features" id="features">
+  <div class="wrap">
+    <div class="feature">{{ icon('shield') }}<div><b>Secure &amp; Private</b><span>Face verification for registered users</span></div></div>
+    <div class="feature">{{ icon('zap') }}<div><b>Fast Transfers</b><span>Explore the banking demo</span></div></div>
+    <div class="feature">{{ icon('phone') }}<div><b>Bank Anywhere</b><span>On compatible camera devices</span></div></div>
+    <div class="feature"><span class="percent">%</span><div><b>Better Rates</b><span>Explore savings and loan concepts</span></div></div>
+  </div>
+</section>
+
+<section class="section preview" id="accounts">
+ <div class="wrap dash"><div><div class="section-head"><h2>Your Accounts</h2><button class="link-arrow link-btn" onclick="startScan()">View All Accounts {{ icon('arrow') }}</button></div>
+ <div class="accounts" ><div class="account dark"><div class="top">{{ icon('card') }}<div><b>Checking Account</b><span class="num">•••• ••••</span></div><span class="more">···</span></div><div class="label">Available Balance</div><div class="amount">$ •••••• {{ icon('lock') }}</div></div><div class="account"><div class="top">{{ icon('card') }}<div><b>Savings Account</b><span class="num">•••• ••••</span></div><span class="more">···</span></div><div class="label">Available Balance</div><div class="amount">$ •••••• {{ icon('lock') }}</div></div></div>
+ <div class="panel" style="margin-top:22px"><div class="section-head"><h3>Recent Transactions</h3><button class="link-arrow link-btn" onclick="startScan()">View All {{ icon('arrow') }}</button></div><div class="locked-note">{{ icon('lock') }} Sign in to view your transactions.</div>{% for ic in ['bag','coffee','card'] %}<div class="tx"><span class="ic">{{ icon(ic) }}</span><div class="what"><b>••••••••••</b><span>••• ••, ••••</span></div><span class="amt">$ •••••</span></div>{% endfor %}</div></div>
+ <div><div class="section-head"><h2>Quick Actions</h2></div><div class="quick">{% for ic, label in [('transfer','Transfer'),('bill','Pay Bills'),('phone','Top Up'),('card','Cards')] %}<button class="qa" onclick="startScan()">{{ icon(ic) }}{{ label }}</button>{% endfor %}</div>
+ <div class="promo"><div class="card-art"></div><div style="flex:1"><b>Pyramids Bank Card</b><span>Rewards, cashback, and exclusive offers.</span></div>{{ icon('chevron') }}</div></div></div>
+</section>
+<canvas id="grab" class="hidden"></canvas>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const video = document.getElementById("video");
+const overlay = document.getElementById("overlay");
+const grab = document.getElementById("grab");
+let scanning = false;
+
+// tabs
+document.querySelectorAll(".tab").forEach(t => t.onclick = () => {
+  document.querySelectorAll(".tab").forEach(x => x.classList.toggle("active", x === t));
+  document.getElementById("tab-face").classList.toggle("hidden", t.dataset.tab !== "face");
+  document.getElementById("tab-info").classList.toggle("hidden", t.dataset.tab !== "info");
+});
+
+const MESSAGES = {
+  no_face:  ["Looking for your face...", ""],
+  checking: ["Checking...", ""],
+  unknown:  ["Face not recognized", "bad"],
+  blocked:  ["This account is blocked", "bad"],
+  fake:     ["Fake face: a photo or a screen cannot sign in", "bad"],
+  unsure:   ["Not sure: you look like another registered person", "bad"],
+  sunglasses: ["Please take off your sunglasses", "bad"],
+  granted:  ["Welcome!", "good"],
+};
+
+function show(id) {
+  ["idle", "scanning", "done"].forEach(x => document.getElementById(x).classList.toggle("hidden", x !== id));
+}
+
+async function startScan() {
+  if (scanning || video.srcObject) return;
+  document.querySelector(".signin").scrollIntoView({behavior:"smooth",block:"center"});
+
+  show("scanning");
+  try {
+    await startCamera(video);
+  } catch (e) {
+    setStatus("Camera blocked: allow camera access in the browser", "bad");
+    return;
+  }
+  scanning = true;
+  setStatus("Looking for your face...", "");
+  loop();
+}
+
+function stopScan() {
+  scanning = false;
+  stopCamera(video);
+  video.srcObject = null;
+  drawFaces(overlay, video, []);
+  show("idle");
+}
+
+function setStatus(text, kind) {
+  document.getElementById("status-text").textContent = text;
+  document.getElementById("status").className = `status ${kind}`;
+}
+
+async function loop() {
+  if (!scanning) return;
+  try {
+    const res = await postFrame("/api/login/frame", await grabJpeg(video, grab));
+    if (!scanning) return;
+    if (res.error) throw new Error(res.error);
+    drawFaces(overlay, video, res.faces || []);
+    const [text, kind] = MESSAGES[res.status] || ["...", ""];
+    setStatus(text, kind);
+    document.getElementById("bar").style.width = `${Math.round((res.status === "granted" ? 1 : res.progress || 0) * 100)}%`;
+    if (res.status === "granted") {
+      scanning = false;
+      stopCamera(video);
+      document.getElementById("welcome").textContent = `Welcome, ${res.name}`;
+      show("done");
+      setTimeout(() => (window.location = res.redirect), 900);
+      return;
+    }
+  } catch (e) {
+    console.error(e);
+    setStatus(`Problem: ${e.message}. Retrying...`, "bad");
+  }
+  setTimeout(loop, 40);              // fast: a quick blink must fall on a frame
+}
+
+watchModel(document.getElementById("model-status"));
+</script>
+{% endblock %}

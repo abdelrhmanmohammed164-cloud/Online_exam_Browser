@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+{% from "icons.html" import icon %}
+{% block title %}Pyramids Bank · Admin{% endblock %}
+{% block content %}
+<section class="greet">
+  <div class="wrap">
+    <div>
+      <span class="eyebrow">Admin</span>
+      <h1>People and access</h1>
+      <p>Only allowed people can sign in. Register someone again with the same name to add photos
+        (new glasses, a different hijab style, other lighting).</p>
+    </div>
+    <a class="btn btn-primary" href="{{ url_for('register_page') }}">{{ icon('face') }} Register a person</a>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <div id="model-status" class="notice hidden"></div>
+    {% if alerts %}
+    <div class="panel" style="margin-bottom:22px;border:2px solid #b3261e">
+      <div class="section-head" style="margin-bottom:6px"><h3 style="color:#b3261e">Duress alerts ({{ alerts | length }})</h3>{{ icon('shield') }}</div>
+      <p class="muted small" style="margin-bottom:8px">These people signed in with the secret signal (head tilted to a side):
+        someone may have forced them. They were shown a decoy account.</p>
+      {% for row in alerts %}<div><b>{{ row.name }}</b> <span class="muted small">at {{ row.time }}</span></div>{% endfor %}
+    </div>
+    {% endif %}
+    <div class="panel">
+      <div class="section-head" style="margin-bottom:6px">
+        <h3>Registered people ({{ users | length }})</h3>{{ icon('users') }}
+      </div>
+      <table>
+        <tr><th>Name</th><th>Role</th><th>Access</th><th>Photos</th><th>Registered</th><th></th></tr>
+        {% for pid, u in users.items() %}
+        <tr>
+          <td><div class="person"><span class="avatar">{{ u.name[:1] | upper }}</span>
+            <div><b>{{ u.name }}</b><br><span class="muted small">{{ pid }}</span></div></div></td>
+          <td><button class="tag role" onclick="act('{{ pid }}', 'role')" title="Click to change">{{ u.role }}</button></td>
+          <td><button class="tag {{ 'good' if u.allowed else 'bad' }}" onclick="act('{{ pid }}', 'allowed')"
+                      title="Click to change">{{ 'allowed' if u.allowed else 'blocked' }}</button></td>
+          <td>{{ u.photos }}</td>
+          <td class="muted small">{{ u.created }}</td>
+          <td><div class="actions">
+            <a class="link-btn" href="{{ url_for('register_page', name=u.name) }}">Add photos</a>
+            {% if pid != user.pid %}
+            <button class="link-btn danger" onclick="removeUser('{{ pid }}', '{{ u.name }}')">Delete</button>
+            {% endif %}
+          </div></td>
+        </tr>
+        {% endfor %}
+      </table>
+      <p class="small muted">Click the role or the access tag to change it.</p>
+    </div>
+
+    <div class="grid2">
+      <div class="panel">
+        <h3>Recognition threshold</h3>
+        <p class="muted" style="font-size:14.5px;line-height:1.5">Maximum distance to accept a face. Lower is stricter:
+          fewer strangers get in, but registered people may need more tries. Recommended: 0.22.</p>
+        <div class="slider">
+          <input id="th" type="range" min="0.10" max="0.40" step="0.01" value="{{ threshold }}">
+          <span id="th-value" class="val">{{ '%.2f' % threshold }}</span>
+          <button class="btn btn-primary btn-small" onclick="saveThreshold()">Save</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="section-head" style="margin-bottom:6px"><h3>Access log</h3>{{ icon('log') }}</div>
+        <div class="scroll">
+          <table>
+            <tr><th>Time</th><th>Name</th><th>Result</th><th>Distance</th></tr>
+            {% for row in log %}
+            <tr>
+              <td class="small">{{ row.time }}</td>
+              <td>{{ row.name }}</td>
+              <td><span class="tag {{ 'good' if row.result == 'granted' else 'bad' }}">{{ row.result }}</span></td>
+              <td class="small">{{ row.distance }}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="4" class="muted">No attempts yet.</td></tr>
+            {% endfor %}
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+async function act(pid, what) {
+  const res = await fetch(`/api/users/${pid}/${what}`, { method: "POST" }).then(r => r.json());
+  if (res.error) alertBox(res.error); else location.reload();
+}
+async function removeUser(pid, name) {
+  if (!confirm(`Delete ${name} and all their photos? This cannot be undone.`)) return;
+  const res = await fetch(`/api/users/${pid}/delete`, { method: "POST" }).then(r => r.json());
+  if (res.error) alertBox(res.error); else location.reload();
+}
+const th = document.getElementById("th");
+th.oninput = () => (document.getElementById("th-value").textContent = Number(th.value).toFixed(2));
+async function saveThreshold() {
+  await fetch("/api/settings", { method: "POST", headers: { "Content-Type": "application/json" },
+                                 body: JSON.stringify({ threshold: th.value }) });
+  alertBox("Threshold saved", true);
+}
+watchModel(document.getElementById("model-status"));
+</script>
+{% endblock %}

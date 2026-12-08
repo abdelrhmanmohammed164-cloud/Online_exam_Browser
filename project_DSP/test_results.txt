@@ -1,0 +1,142 @@
+======================================================================
+TEST 1: RECOGNITION (ORL + Yale, images the model never saw)
+======================================================================
+Registered people: 49   test images: 209
+Strangers (never registered): 6 people, 62 images
+
+metric                      BEFORE (distance)   AFTER (+ margin)
+Accuracy (rank-1)                      100.0%             100.0%
+Accuracy (decision)                     91.5%              91.5%
+Precision                               99.5%              99.5%
+Recall (TAR)                            89.5%              89.5%
+F1                                      94.2%              94.2%
+FAR (strangers let in)                   1.6%               1.6%
+FRR (members rejected)                  10.5%              10.5%
+Wrong person accepted                    0.0%               0.0%
+(one frame. The website votes over 6 frames, which helps even more.)
+
+======================================================================
+TEST 2: LOOK-ALIKES (margin = next person's distance - best distance)
+======================================================================
+Margin when the answer is right : min 0.010   5% of cases below 0.220   median 0.477
+Margin for strangers (nearest two people look alike to them): median 0.052
+  margin > 0.10: right answers kept 98.1%
+  margin > 0.15: right answers kept 97.6%
+A small margin means the face is close to two people at the same time.
+Then the website says 'Not sure' instead of guessing.
+
+======================================================================
+TEST 3: REGISTRATION (different poses / one pose, with / without generated views)
+======================================================================
+12 people, registered with 5 photos in different poses (like the website's
+15-photo registration: normal, smile, turn) or 5 photos of ONE pose,
+without / with the generated views. Test: their 5 other photos.
+NOW = what the website does now (different poses + generated views).
+metric                          BEFORE: poses   NOW: poses + gen           one pose     one pose + gen
+Accuracy (rank-1)                       98.3%             100.0%              93.3%              95.0%
+Precision                              100.0%             100.0%             100.0%             100.0%
+Recall (TAR)                            95.0%              95.0%              76.7%              71.7%
+F1                                      97.4%              97.4%              86.8%              83.5%
+FRR (members rejected)                   5.0%               5.0%              23.3%              28.3%
+
+======================================================================
+TEST 4: ANTI-SPOOFING (MiniFASNet + FFT moire check)
+======================================================================
+images                                   n  called real  real prob.   moire
+real faces                              20         100%        0.98    1.19
+fake: sample photos (real attacks)      20           0%        0.11    1.08
+fake: screen made by code               20           0%        0.53    2.68
+fake: print made by code                20         100%        0.95    1.27
+Good result: real faces close to 100% 'called real', fakes close to 0%.
+
+Anti-spoofing metrics, real attack samples only:
+metric                          BEFORE (none)              AFTER
+Accuracy                                50.0%             100.0%
+APCER (fake let in)                    100.0%               0.0%
+BPCER (real rejected)                    0.0%               0.0%
+ACER                                    50.0%               0.0%
+Anti-spoofing metrics, all attacks (incl. made by code):
+metric                          BEFORE (none)              AFTER
+Accuracy                                25.0%              75.0%
+APCER (fake let in)                    100.0%              33.3%
+BPCER (real rejected)                    0.0%               0.0%
+ACER                                    50.0%              16.7%
+The 'made by code' fakes are only a simulation of a phone / paper.
+A real test needs your camera, your phone and a printed photo.
+
+======================================================================
+TEST 5: SPEED (one 640 x 480 camera frame)
+======================================================================
+find face + recognize           29 ms
+deep check (stage 2)            24 ms
+anti-spoofing                   16 ms
+total                           69 ms   (about 15 frames per second)
+The camera window itself is not slowed down: recognition runs in its own thread.
+
+======================================================================
+TEST 6: TWO STAGES (DSP alone vs DSP + deep check)
+======================================================================
+Registered: 60 people. Yale people registered WITHOUT their glasses
+photos, camera people with their normal + smile photos only.
+Strangers: 8 people (92 images), 2 of them from the camera app.
+
+right person accepted                 n   DSP alone  two stages
+ORL (4 unseen photos each)          144       93.1%      100.0%
+Yale: glasses on / off               25       68.0%       96.0%
+camera photos, head turned           55       96.4%      100.0%
+
+metric                              DSP alone         two stages
+Accuracy (decision)                     93.7%              99.7%
+Precision                              100.0%             100.0%
+Recall (TAR)                            91.1%              99.6%
+F1                                      95.3%              99.8%
+FAR (strangers let in)                   0.0%               0.0%
+FRR (members rejected)                   8.9%               0.4%
+Wrong person accepted                    0.0%               0.0%
+Not sure (no guess)                      0.0%               0.0%
+Called sunglasses                        0.0%               0.6%
+
+score of one stage                     EER  TAR@FAR=1%  stranger max
+DSP (1 - distance)                    4.4%       91.5%          0.78
+deep check (similarity)               0.0%      100.0%          0.48
+Deep check settings: confirm >= 0.55, alone >= 0.65, margin >= 0.1. Lowest similarity of a member to himself: 0.66
+Only 92 stranger images: FAR = 0% here means 'none of these got in', not 'never'. 1% FAR needs 100+ strangers to measure well.
+
+======================================================================
+TEST 7: SUNGLASSES (eyes vs cheeks brightness, from YuNet's eye points)
+======================================================================
+photos                                    n  called sunglasses
+ORL + Yale, no glasses                  490               0.8%
+camera app people (some wear glasses)   165               0.0%
+glasses for sight (Yale)                 12               0.0%
+dark sunglasses (Yale, real photo)        1             100.0%
+dark sunglasses (drawn by code)         120              80.0%
+Registered people wearing drawn sunglasses who were still let in (one frame): 17.5% of 120
+Good result: glasses for sight and no glasses close to 0%, sunglasses close to 100%.
+The website needs 4 of 6 frames for a person, so a few missed frames still keep
+someone with sunglasses out. The drawn sunglasses are only a simulation: test real
+ones in front of your camera.
+
+======================================================================
+TEST 8: DURESS SIGNAL (two quick blinks while signing in)
+======================================================================
+False alarms: 0 of 26 streams of camera photos (normal, smile, head turn, eyes open)
+Signal found: 14 of 15 Yale people, using their 'sleepy' photo (eyes HALF closed) as the two blink frames
+Your recording (blink_check.py), double blinks found as the website would see them:
+  at 15 frames a second: 9 double blinks, at 2.3, 5.3, 10.1, 12.7, 13.8, 15.1, 16.3, 17.8, 19.0 s
+  at 10 frames a second: 7 double blinks, at 5.3, 10.1, 13.8, 15.1, 16.4, 17.8, 19.0 s
+  at  7 frames a second: 7 double blinks, at 5.3, 10.1, 13.9, 15.2, 16.4, 17.9, 19.1 s
+The photo tests are a simulation; the recording is real but short.
+
+======================================================================
+TEST 9: TWINS (worst case: the same person registered as two people)
+======================================================================
+30 photos of 6 people, each registered as twins A and B.
+                             picked A or B (a guess)    Not sure   Unknown
+normal decision                                 0.0%        0.0%    100.0%
+twin decision (strict)                          0.0%       96.7%      3.3%
+The strict decision is used when the camera app marked two people as twins or
+look-alikes (lookalikes.json). Then a twin gets in only when both stages pick the
+same twin with a clear margin; otherwise the answer is 'Not sure'.
+
+All tests done in 551 seconds.

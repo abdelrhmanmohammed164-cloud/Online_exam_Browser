@@ -1,0 +1,26 @@
+{
+  "title": "Computer Science - Midterm Exam",
+  "duration_minutes": 60,
+  "questions": [
+    {"question": "What is the time complexity of binary search?",
+     "options": ["O(n)", "O(log n)", "O(n log n)", "O(n^2)"], "answer": 1},
+    {"question": "Which data structure works as First In, First Out?",
+     "options": ["Stack", "Queue", "Binary tree", "Hash table"], "answer": 1},
+    {"question": "What is the worst-case time of quicksort?",
+     "options": ["O(n)", "O(log n)", "O(n log n)", "O(n^2)"], "answer": 3},
+    {"question": "How many bits are in one byte?",
+     "options": ["4", "8", "16", "32"], "answer": 1},
+    {"question": "Which of these is NOT a programming language?",
+     "options": ["Python", "Java", "HTML", "C++"], "answer": 2},
+    {"question": "What does CPU stand for?",
+     "options": ["Central Processing Unit", "Computer Personal Unit", "Central Program Utility", "Control Processing Unit"], "answer": 0},
+    {"question": "Which traversal of a binary search tree gives the keys in sorted order?",
+     "options": ["Preorder", "Inorder", "Postorder", "Level order"], "answer": 1},
+    {"question": "What is 1011 in binary as a decimal number?",
+     "options": ["9", "10", "11", "13"], "answer": 2},
+    {"question": "Which data structure is used for recursion calls?",
+     "options": ["Queue", "Stack", "Heap", "Graph"], "answer": 1},
+    {"question": "What is the average lookup time in a hash table?",
+     "options": ["O(1)", "O(log n)", "O(n)", "O(n log n)"], "answer": 0}
+  ]
+}

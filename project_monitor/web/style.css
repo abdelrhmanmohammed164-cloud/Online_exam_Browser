@@ -1,0 +1,75 @@
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+  background: #f3f5f8;
+  color: #1d2733;
+}
+[hidden] { display: none !important; }
+
+.card {
+  max-width: 560px;
+  margin: 40px auto;
+  background: #fff;
+  border-radius: 12px;
+  padding: 28px;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+}
+h1, h2 { margin-top: 0; }
+.muted { color: #5f6b7a; font-size: 14px; }
+.error { color: #c62828; min-height: 1.2em; }
+
+label { display: block; margin-bottom: 14px; font-weight: 600; }
+input {
+  display: block; width: 100%; margin-top: 6px; padding: 10px;
+  font-size: 16px; border: 1px solid #c9d1db; border-radius: 8px;
+}
+button {
+  padding: 10px 20px; font-size: 16px; border: 0; border-radius: 8px;
+  background: #1a73e8; color: #fff; cursor: pointer;
+}
+button:disabled { background: #a9c4ee; cursor: not-allowed; }
+button.secondary { background: #e3e7ec; color: #1d2733; }
+
+.rules { margin-top: 24px; border-top: 1px solid #e3e7ec; padding-top: 8px; font-size: 14px; }
+.rules li { margin-bottom: 4px; }
+
+.video-wrap video, #exam-video {
+  width: 100%; border-radius: 10px; background: #000;
+  transform: scaleX(-1);          /* mirror, like a selfie camera */
+}
+#checks { list-style: none; padding: 0; }
+#checks li { padding: 6px 0; }
+#checks li::before { content: "⏳ "; }
+#checks li.ok::before { content: "✅ "; }
+#checks li.bad::before { content: "❌ "; }
+
+/* Exam screen */
+#screen-exam { display: flex; height: 100vh; background: #fff; }
+#exam-frame { flex: 1; border: 0; height: 100%; }
+#exam-side {
+  width: 260px; padding: 12px; background: #f3f5f8;
+  display: flex; flex-direction: column; gap: 12px;
+}
+#warning {
+  background: #fff4cc; border: 2px solid #f2b705; color: #6b4e00;
+  border-radius: 8px; padding: 12px; font-weight: 700; text-align: center;
+}
+#finish-confirm { background: #fff; border-radius: 8px; padding: 10px; font-size: 14px; }
+#finish-confirm button { margin: 4px 0; width: 100%; }
+
+#end-shot { max-width: 100%; margin-top: 12px; border-radius: 8px; }
+
+#test-badge {
+  position: fixed; top: 8px; left: 8px; z-index: 10;
+  background: #6a1b9a; color: #fff; padding: 4px 10px; border-radius: 6px; font-size: 13px;
+}
+#debug {
+  position: fixed; bottom: 8px; left: 8px; z-index: 10; margin: 0;
+  background: rgba(0, 0, 0, 0.8); color: #fff; padding: 10px; border-radius: 8px;
+  font: 12px/1.5 monospace; direction: ltr; text-align: left; min-width: 220px;
+}
+#debug .green { color: #4caf50; } #debug .yellow { color: #ffd54f; } #debug .red { color: #ef5350; }
+
+#btn-calibrate { margin-left: 8px; }
+.admin-note { background: #f3e5f5; color: #4a148c; padding: 8px 12px; border-radius: 8px; direction: ltr; text-align: left; }
