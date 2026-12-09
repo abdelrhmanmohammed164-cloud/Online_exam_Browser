@@ -1,0 +1,4 @@
+model,precision,recall,cpu_ms
+v3,0.9,0.77,46.4
+v5,0.93,0.87,
+v6,0.93,0.95,47.1

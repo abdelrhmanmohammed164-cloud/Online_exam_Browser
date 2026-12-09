@@ -1,0 +1,6 @@
+model,phone_frames,found,found_pct,no_phone_frames,false_alarms,false_alarm_pct,ms_per_frame
+v3,611,478,78.2,395,14,3.5,21
+YOLO26n,611,538,88.1,395,51,12.9,20
+YOLO26s,611,508,83.1,395,0,0.0,43
+v5,611,542,88.7,395,12,3.0,28
+v6,611,551,90.2,395,6,1.5,30

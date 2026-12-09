@@ -1,0 +1,18 @@
+stage,type,group,true,answer,dsp_nearest,dsp_distance,dsp_margin,sface_sim,image
+DSP alone,member rejected,ORL unseen photos,u1,,u1,0.331,0.2,0.678,ORL_faces/u1/7.png
+DSP alone,member rejected,ORL unseen photos,u1,,yale12,0.466,0.066,0.658,ORL_faces/u1/9.png
+DSP alone,member rejected,ORL unseen photos,u13,,u13,0.285,0.154,0.853,ORL_faces/u13/6.png
+DSP alone,member rejected,ORL unseen photos,u16,,u16,0.325,0.045,0.842,ORL_faces/u16/9.png
+DSP alone,member rejected,ORL unseen photos,u24,,u24,0.244,0.318,0.775,ORL_faces/u24/8.png
+DSP alone,member rejected,ORL unseen photos,u26,,u26,0.231,0.276,0.79,ORL_faces/u26/7.png
+DSP alone,member rejected,ORL unseen photos,u31,,u31,0.246,0.296,0.867,ORL_faces/u31/7.png
+DSP alone,member rejected,ORL unseen photos,u33,,u33,0.274,0.11,0.876,ORL_faces/u33/6.png
+two stages,member rejected,Yale glasses on/off,yale01,sunglasses,yale01,0.093,0.367,0.896,Yale_faces/yale01/noglasses.png
+DSP alone,member rejected,Yale glasses on/off,yale02,,yale02,0.298,0.288,0.816,Yale_faces/yale02/glasses.png
+DSP alone,member rejected,Yale glasses on/off,yale04,,yale08,0.366,0.066,0.748,Yale_faces/yale04/glasses.png
+DSP alone,member rejected,Yale glasses on/off,yale05,,yale05,0.226,0.286,0.792,Yale_faces/yale05/glasses.png
+DSP alone,member rejected,Yale glasses on/off,yale07,,yale07,0.325,0.08,0.747,Yale_faces/yale07/glasses.png
+DSP alone,member rejected,Yale glasses on/off,yale08,,yale08,0.363,0.246,0.78,Yale_faces/yale08/noglasses.png
+DSP alone,member rejected,Yale glasses on/off,yale13,,yale13,0.326,0.165,0.783,Yale_faces/yale13/noglasses.png
+DSP alone,stranger let in,Yale stranger,stranger,yale04,yale04,0.186,0.231,0.283,Yale_faces/yale14/happy.png
+DSP alone,stranger let in,Yale stranger,stranger,yale04,yale04,0.198,0.297,0.295,Yale_faces/yale14/sleepy.png

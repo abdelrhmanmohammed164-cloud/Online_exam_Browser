@@ -1,0 +1,8 @@
+model,parameters,file_MB
+phone v6 (YOLO11n),2639082,10.66
+phone v3,2639082,10.66
+phone v5,2639082,10.66
+SFace,9667074,38.7
+YuNet,53121,0.23
+MiniFASNet 4_0_0_80x80_MiniFASN,428486,1.74
+MiniFASNet 2.7_80x80_MiniFASNet,429760,1.74

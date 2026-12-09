@@ -46,7 +46,7 @@ window.EXAM_CONFIG = {
   PHONE_HITS_NEEDED: 2,          // phone seen in 2 ...
   PHONE_HITS_WINDOW: 5,          // ... of the last 5 runs = phone
   PHONE_INSTANT_SCORE: 0.85,     // one check this sure = phone at once (no waiting for 2 of 5).
-                                 // 0.85: no false alarm on any of our 381 no-phone photos (the calculator scored 0.82)
+                                 // 0.85: v6 gave no false alarm this high on our no-phone photos (its highest was 0.82, a calculator)
   PHONE_SECONDS: 0,
 
   // MediaPipe object model: counts people (and finds phones if PHONE_MODEL is "mediapipe")

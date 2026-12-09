@@ -36,3 +36,5 @@ delete/
 __pycache__/
 .ipynb_checkpoints/
 .DS_Store
+
+research_analysis/results/cache/

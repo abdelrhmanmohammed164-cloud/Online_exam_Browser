@@ -37,7 +37,7 @@ All the numbers are in `web/config.js`.
 
 ### Phone detection
 
-A phone counts when it is seen in 2 of the last 5 checks (about 4 checks a second), or at once when a single check is at least 0.85 sure. On my photos the model never gave a false alarm at 0.85 (the closest object, a calculator, scored 0.82).
+A phone counts when it is seen in 2 of the last 5 checks (about 4 checks a second), or at once when a single check is at least 0.85 sure. On my photos the model never gave a false alarm at 0.85 (its highest score on a photo without a phone was 0.82, on a calculator).
 
 Model history (all YOLO11n, trained on Kaggle):
 
@@ -117,7 +117,23 @@ web/                   the exam website
 apps-script/Code.gs    Google Sheet and Drive report
 project_DSP/           the face recognition project
 project_monitor/       the proctoring project (live camera tools, phone model training)
+research_analysis/     evaluation of the phone model and the face check, with the report
 ```
+
+## Evaluation
+
+`research_analysis/` tests the two models the site depends on and writes `results/report.html` (open it in a browser). To run it again:
+
+```
+cd research_analysis && python3.14 run_all.py
+```
+
+Main results:
+
+- Phone model v6 on 279 validation photos, at the 0.45 threshold: 182 of 194 phones found, 1 false alarm in 85 photos without a phone (F1 0.966, ROC-AUC 0.995). It does significantly better than v3 and v5 on the same photos. These photo numbers are optimistic, because most validation photos were taken a few seconds after a training photo. On a new live recording v6 found the phone in 90% of frames.
+- Face check on the public ORL and Yale photos (169 photos of registered people, 62 of strangers): with SFace after the DSP model, 168 people were let in correctly, 1 was refused and no stranger got in. The DSP model alone refused 14 people and let 2 strangers in. With only 62 stranger photos, the data can't show a false accept rate below about 6%.
+
+Some parts of the phone evaluation (box-level AP, robustness, occlusion maps) need my private training photos, so they only run on my computer.
 
 ## Privacy
 
